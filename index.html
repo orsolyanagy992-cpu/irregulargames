@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rendhagyó igék – Teljes Gyakorló</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #e0ecff;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container { width: 100%; max-width: 800px; }
+
+    header { text-align: center; margin-bottom: 18px; }
+    header h1 { font-size: 1.65rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    header p { font-size: 0.95rem; color: var(--muted); }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    button:hover { background: #eef2ff; border-color: #c7d2fe; }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary-btn { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary-btn:hover { background: var(--primary-hover); }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 22px;
+      margin-bottom: 14px;
+    }
+
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-wrap { margin-bottom: 14px; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+
+    /* 1. Flashcards */
+    .scene { width: 100%; height: 280px; perspective: 1100px; margin-bottom: 14px; cursor: pointer; }
+    .card-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-3d.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-back { transform: rotateY(180deg); background: #fbfdff; }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .card-face .badge { position: absolute; top: 16px; left: 18px; }
+    .col-badge {
+      position: absolute; top: 16px; right: 18px;
+      font-size: 0.75rem; font-weight: 600; color: var(--muted);
+      background: #f1f5f9; padding: 4px 10px; border-radius: 99px;
+    }
+
+    .hu-text { font-size: 1.85rem; font-weight: 700; color: #0f172a; line-height: 1.3; }
+
+    .forms-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 8px 0 16px;
+    }
+
+    .form-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; }
+    .form-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .form-word { font-size: 1.15rem; font-weight: 700; color: #0f172a; word-break: break-word; }
+
+    .audio-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent); color: var(--primary); border: 1px solid #bfdbfe;
+      padding: 8px 16px; border-radius: 99px; font-size: 0.9rem; font-weight: 700;
+    }
+    .audio-btn:hover { background: #dbeafe; }
+
+    .hint-text { position: absolute; bottom: 14px; font-size: 0.8rem; color: #94a3b8; }
+
+    .action-row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status-btn-ok { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+    .status-btn-ok:hover { background: #bbf7d0; }
+    .status-btn-warn { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+    .status-btn-warn:hover { background: #fde68a; }
+
+    .table-wrap { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; box-shadow: var(--shadow); }
+    .table-wrap.visible { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .mini-audio { padding: 4px 8px; font-size: 0.82rem; border-radius: 8px; background: var(--accent); color: var(--primary); border-color: #bfdbfe; }
+
+    /* 2. Spelling Trainer */
+    .hu-prompt { text-align: center; font-size: 1.85rem; font-weight: 700; color: #0f172a; margin: 10px 0 18px; }
+    .inputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .input-box { display: flex; flex-direction: column; gap: 6px; }
+    .input-box label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .input-box input {
+      width: 100%; padding: 11px 12px; font-size: 1.05rem; font-weight: 600;
+      border: 2px solid var(--border); border-radius: 10px; outline: none;
+    }
+    .input-box input:focus { border-color: var(--primary); }
+    .input-box input.is-ok { border-color: var(--ok); background: var(--ok-bg); color: #14532d; }
+    .input-box input.is-err { border-color: var(--err); background: var(--err-bg); color: #7f1d1d; }
+
+    .feedback-box {
+      display: none; padding: 12px 14px; border-radius: 12px; font-size: 0.94rem;
+      margin-bottom: 14px; text-align: center; font-weight: 600;
+    }
+    .feedback-box.ok { display: block; background: var(--ok-bg); color: #166534; border: 1px solid #86efac; }
+    .feedback-box.err { display: block; background: var(--err-bg); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* 3. Matching Grid */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-tile {
+      width: 100%; text-align: center; padding: 12px 10px; border-radius: 12px;
+      border: 2px solid var(--border); background: #f8fafc; font-size: 0.95rem; font-weight: 600;
+    }
+    .match-tile.selected { border-color: var(--primary); background: var(--accent); color: var(--primary); }
+    .match-tile.matched { border-color: var(--ok); background: var(--ok-bg); color: #166534; opacity: 0.65; cursor: default; }
+    .match-tile.wrong { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+
+    /* 4. Spot the Trap */
+    .trap-question { text-align: center; font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 18px; line-height: 1.4; }
+    .trap-question span { color: var(--primary); }
+    .trap-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .trap-opt { padding: 14px 12px; font-size: 1.05rem; font-weight: 700; border-radius: 12px; border: 2px solid var(--border); background: #f8fafc; }
+    .trap-opt.correct { border-color: var(--ok); background: var(--ok-bg); color: #166534; }
+    .trap-opt.wrong { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 580px) {
+      .scene { height: 320px; }
+      .forms-grid { grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+      .form-box { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+      .form-label { margin-bottom: 0; }
+      .inputs-grid, .trap-options { grid-template-columns: 1fr; }
+      .hu-text, .hu-prompt { font-size: 1.5rem; }
+      .match-tile { font-size: 0.85rem; padding: 10px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Rendhagyó igék – Teljes Gyakorló</h1>
+      <p>76 rendhagyó ige • Szókártyák és önjavító otthoni gyakorlók</p>
+    </header>
+
+    <div class="controls-panel">
+      <div class="btn-group" aria-label="Oszlop szűrő">
+        <button type="button" class="filter-btn active" data-filter="all">Összes (76)</button>
+        <button type="button" class="filter-btn" data-filter="1">1. oszlop (38)</button>
+        <button type="button" class="filter-btn" data-filter="2">2. oszlop (38)</button>
+      </div>
+      <div class="btn-group" aria-label="Játékmód">
+        <button type="button" class="mode-btn active" data-mode="cards">Szókártyák</button>
+        <button type="button" class="mode-btn" data-mode="spelling">3-alak beíró</button>
+        <button type="button" class="mode-btn" data-mode="match">Párosító</button>
+        <button type="button" class="mode-btn" data-mode="trap">Csapda-vadász</button>
+      </div>
+    </div>
+
+    <!-- 1. SZÓKÁRTYÁK -->
+    <div id="cardsSection">
+      <div class="sub-controls">
+        <div class="btn-group">
+          <button type="button" id="dirBtn">HU → EN</button>
+          <button type="button" id="shuffleBtn">Keverés</button>
+          <button type="button" id="viewBtn">Lista nézet</button>
+        </div>
+        <span id="knownStats" style="font-size:0.85rem; color:var(--muted); font-weight:600;">Tudtam: 0 • Még gyakorlom: 0</span>
+      </div>
+
+      <div id="flashcardView">
+        <div class="progress-bar-wrap">
+          <div class="meta-row">
+            <span id="counterText">1 / 76</span>
+            <span>Szóköz: fordítás • ← / →: léptetés</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="scene" id="cardScene">
+          <div class="card-3d" id="card3d">
+            <div class="card-face card-front" id="cardFront"></div>
+            <div class="card-face card-back" id="cardBack"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="prevBtn">← Előző</button>
+          <button type="button" id="unknownBtn" class="status-btn-warn">Még gyakorlom</button>
+          <button type="button" id="knownBtn" class="status-btn-ok">Tudtam ✓</button>
+          <button type="button" id="nextBtn">Következő →</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableView">
+        <table>
+          <thead>
+            <tr>
+              <th>Magyar jelentés</th>
+              <th>Base Form (V1)</th>
+              <th>Past Simple (V2)</th>
+              <th>Past Participle (V3)</th>
+              <th>Hang</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. 3-ALAK BEÍRÓ -->
+    <div id="spellingSection" class="card-panel hidden">
+      <div class="meta-row">
+        <span class="badge" id="spellColBadge">1. oszlop</span>
+        <span id="spellStats">Helyes: 0 • Kör: 1</span>
+      </div>
+      <div class="hu-prompt" id="spellHu">lenni</div>
+
+      <div class="inputs-grid">
+        <div class="input-box">
+          <label for="inV1">Base Form (V1)</label>
+          <input type="text" id="inV1" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="pl. be">
+        </div>
+        <div class="input-box">
+          <label for="inV2">Past Simple (V2)</label>
+          <input type="text" id="inV2" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="pl. was/were">
+        </div>
+        <div class="input-box">
+          <label for="inV3">Past Participle (V3)</label>
+          <input type="text" id="inV3" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="pl. been">
+        </div>
+      </div>
+
+      <div id="spellFeedback" class="feedback-box"></div>
+
+      <div class="action-row">
+        <button type="button" id="hintBtn">Első betű tipp</button>
+        <button type="button" id="checkSpellBtn" class="primary-btn">Ellenőrzés</button>
+        <button type="button" id="spellAudioBtn" class="audio-btn hidden">🔊 Kiejtés (EN)</button>
+        <button type="button" id="nextSpellBtn">Következő →</button>
+      </div>
+    </div>
+
+    <!-- 3. PÁROSÍTÓ JÁTÉK -->
+    <div id="matchSection" class="card-panel hidden">
+      <div class="meta-row">
+        <span class="badge">8 igés kör</span>
+        <span id="matchStats">Párok: 0 / 8 • Hibák: 0</span>
+      </div>
+      <div class="match-grid">
+        <div class="match-col" id="matchLeft"></div>
+        <div class="match-col" id="matchRight"></div>
+      </div>
+      <div id="matchFeedback" class="feedback-box"></div>
+      <div class="action-row">
+        <button type="button" id="newMatchBtn" class="primary-btn">Új 8 igés kör</button>
+      </div>
+    </div>
+
+    <!-- 4. CSAPDA-VADÁSZ -->
+    <div id="trapSection" class="card-panel hidden">
+      <div class="meta-row">
+        <span class="badge">10 kérdéses kör</span>
+        <span id="trapStats">Kérdés: 1 / 10 • Pont: 0</span>
+      </div>
+      <div class="trap-question" id="trapQuestion"></div>
+      <div class="trap-options" id="trapOptions"></div>
+      <div id="trapFeedback" class="feedback-box"></div>
+      <div class="action-row">
+        <button type="button" id="trapAudioBtn" class="audio-btn hidden">🔊 Kiejtés (EN)</button>
+        <button type="button" id="nextTrapBtn" class="primary-btn">Következő →</button>
+        <button type="button" id="restartTrapBtn" class="hidden primary-btn">Új kör</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const verbs = [
+      { col: 1, hu: "lenni", v1: "be", v2: "was/were", v3: "been" },
+      { col: 1, hu: "válik vmivé", v1: "become", v2: "became", v3: "become" },
+      { col: 1, hu: "kezd, elkezd", v1: "begin", v2: "began", v3: "begun" },
+      { col: 1, hu: "tör, eltör", v1: "break", v2: "broke", v3: "broken" },
+      { col: 1, hu: "hoz", v1: "bring", v2: "brought", v3: "brought" },
+      { col: 1, hu: "épít", v1: "build", v2: "built", v3: "built" },
+      { col: 1, hu: "vesz, vásárol", v1: "buy", v2: "bought", v3: "bought" },
+      { col: 1, hu: "elkap, megfog", v1: "catch", v2: "caught", v3: "caught" },
+      { col: 1, hu: "választ", v1: "choose", v2: "chose", v3: "chosen" },
+      { col: 1, hu: "jön", v1: "come", v2: "came", v3: "come" },
+      { col: 1, hu: "kerül vmibe", v1: "cost", v2: "cost", v3: "cost" },
+      { col: 1, hu: "vág", v1: "cut", v2: "cut", v3: "cut" },
+      { col: 1, hu: "csinál, tesz", v1: "do", v2: "did", v3: "done" },
+      { col: 1, hu: "rajzol", v1: "draw", v2: "drew", v3: "drawn" },
+      { col: 1, hu: "álmodik", v1: "dream", v2: "dreamt/dreamed", v3: "dreamt/dreamed" },
+      { col: 1, hu: "iszik", v1: "drink", v2: "drank", v3: "drunk" },
+      { col: 1, hu: "vezet (autót)", v1: "drive", v2: "drove", v3: "driven" },
+      { col: 1, hu: "eszik", v1: "eat", v2: "ate", v3: "eaten" },
+      { col: 1, hu: "esik, leesik", v1: "fall", v2: "fell", v3: "fallen" },
+      { col: 1, hu: "érez", v1: "feel", v2: "felt", v3: "felt" },
+      { col: 1, hu: "talál", v1: "find", v2: "found", v3: "found" },
+      { col: 1, hu: "repül", v1: "fly", v2: "flew", v3: "flown" },
+      { col: 1, hu: "elfelejt", v1: "forget", v2: "forgot", v3: "forgotten" },
+      { col: 1, hu: "kap, szerez", v1: "get", v2: "got", v3: "got" },
+      { col: 1, hu: "ad", v1: "give", v2: "gave", v3: "given" },
+      { col: 1, hu: "megy", v1: "go", v2: "went", v3: "gone" },
+      { col: 1, hu: "nő, termeszt", v1: "grow", v2: "grew", v3: "grown" },
+      { col: 1, hu: "akaszt, lóg", v1: "hang", v2: "hung", v3: "hung" },
+      { col: 1, hu: "birtokol, van neki", v1: "have", v2: "had", v3: "had" },
+      { col: 1, hu: "hall", v1: "hear", v2: "heard", v3: "heard" },
+      { col: 1, hu: "elrejt, elbújik", v1: "hide", v2: "hid", v3: "hidden" },
+      { col: 1, hu: "üt, eltalál", v1: "hit", v2: "hit", v3: "hit" },
+      { col: 1, hu: "tart, fog", v1: "hold", v2: "held", v3: "held" },
+      { col: 1, hu: "fáj, megsért", v1: "hurt", v2: "hurt", v3: "hurt" },
+      { col: 1, hu: "megtart, tart", v1: "keep", v2: "kept", v3: "kept" },
+      { col: 1, hu: "tud, ismer", v1: "know", v2: "knew", v3: "known" },
+      { col: 1, hu: "tanul", v1: "learn", v2: "learnt/learned", v3: "learnt/learned" },
+      { col: 1, hu: "elhagy, indul", v1: "leave", v2: "left", v3: "left" },
+      { col: 2, hu: "kölcsönad", v1: "lend", v2: "lent", v3: "lent" },
+      { col: 2, hu: "hagy, enged", v1: "let", v2: "let", v3: "let" },
+      { col: 2, hu: "fekszik", v1: "lie", v2: "lay", v3: "lain" },
+      { col: 2, hu: "elveszít, veszít", v1: "lose", v2: "lost", v3: "lost" },
+      { col: 2, hu: "készít, csinál", v1: "make", v2: "made", v3: "made" },
+      { col: 2, hu: "jelent, gondol", v1: "mean", v2: "meant", v3: "meant" },
+      { col: 2, hu: "találkozik", v1: "meet", v2: "met", v3: "met" },
+      { col: 2, hu: "fizet", v1: "pay", v2: "paid", v3: "paid" },
+      { col: 2, hu: "tesz, rak", v1: "put", v2: "put", v3: "put" },
+      { col: 2, hu: "olvas", v1: "read", v2: "read", v3: "read" },
+      { col: 2, hu: "lovagol, biciklizik", v1: "ride", v2: "rode", v3: "ridden" },
+      { col: 2, hu: "csörög, csenget", v1: "ring", v2: "rang", v3: "rung" },
+      { col: 2, hu: "fut", v1: "run", v2: "ran", v3: "run" },
+      { col: 2, hu: "mond", v1: "say", v2: "said", v3: "said" },
+      { col: 2, hu: "lát", v1: "see", v2: "saw", v3: "seen" },
+      { col: 2, hu: "elad", v1: "sell", v2: "sold", v3: "sold" },
+      { col: 2, hu: "küld", v1: "send", v2: "sent", v3: "sent" },
+      { col: 2, hu: "ráz, remeg", v1: "shake", v2: "shook", v3: "shaken" },
+      { col: 2, hu: "mutat", v1: "show", v2: "showed", v3: "shown" },
+      { col: 2, hu: "énekel", v1: "sing", v2: "sang", v3: "sung" },
+      { col: 2, hu: "ül", v1: "sit", v2: "sat", v3: "sat" },
+      { col: 2, hu: "alszik", v1: "sleep", v2: "slept", v3: "slept" },
+      { col: 2, hu: "szagol, illata van", v1: "smell", v2: "smelt/smelled", v3: "smelt/smelled" },
+      { col: 2, hu: "beszél", v1: "speak", v2: "spoke", v3: "spoken" },
+      { col: 2, hu: "betűz", v1: "spell", v2: "spelt/spelled", v3: "spelt/spelled" },
+      { col: 2, hu: "költ (pénzt), tölt (időt)", v1: "spend", v2: "spent", v3: "spent" },
+      { col: 2, hu: "áll", v1: "stand", v2: "stood", v3: "stood" },
+      { col: 2, hu: "úszik", v1: "swim", v2: "swam", v3: "swum" },
+      { col: 2, hu: "vesz, visz, elvisz", v1: "take", v2: "took", v3: "taken" },
+      { col: 2, hu: "tanít", v1: "teach", v2: "taught", v3: "taught" },
+      { col: 2, hu: "elmond, mesél", v1: "tell", v2: "told", v3: "told" },
+      { col: 2, hu: "gondol", v1: "think", v2: "thought", v3: "thought" },
+      { col: 2, hu: "dob", v1: "throw", v2: "threw", v3: "thrown" },
+      { col: 2, hu: "ért, megért", v1: "understand", v2: "understood", v3: "understood" },
+      { col: 2, hu: "felébred, felébreszt", v1: "wake", v2: "woke", v3: "woken" },
+      { col: 2, hu: "visel, hord", v1: "wear", v2: "wore", v3: "worn" },
+      { col: 2, hu: "nyer", v1: "win", v2: "won", v3: "won" },
+      { col: 2, hu: "ír", v1: "write", v2: "wrote", v3: "written" }
+    ];
+
+    let pool = verbs.slice();
+    let deck = verbs.slice();
+    let activeMode = 'cards';
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function speakVerb(item) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = [item.v1, item.v2, item.v3].map(s => s.split('/').join(' or ')).join(', ');
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    // Kis- és nagybetű érzéketlen ellenőrzés (pl. "Be", "WENT", "Was/Were" mind elfogadott)
+    function matchesForm(userVal, target) {
+      const clean = userVal.trim().toLowerCase().replace(/\s+/g, '');
+      const tClean = target.toLowerCase().replace(/\s+/g, '');
+      if (clean === tClean) return true;
+      if (target.includes('/')) {
+        return target.split('/').map(s => s.trim().toLowerCase()).includes(clean);
+      }
+      return false;
+    }
+
+    /* --- 1. FLASHCARDS --- */
+    let cardIdx = 0;
+    let huToEn = true;
+    let isFlipped = false;
+    let knownCount = 0;
+    let practiceCount = 0;
+    let isTableView = false;
+
+    const card3d = document.getElementById('card3d');
+    const cardScene = document.getElementById('cardScene');
+    const cardFront = document.getElementById('cardFront');
+    const cardBack = document.getElementById('cardBack');
+    const counterText = document.getElementById('counterText');
+    const knownStats = document.getElementById('knownStats');
+    const progressFill = document.getElementById('progressFill');
+    const tableBody = document.getElementById('tableBody');
+
+    function buildHuFace(item) {
+      return `
+        <span class="badge">Magyar</span>
+        <span class="col-badge">${item.col}. oszlop</span>
+        <div class="hu-text">${item.hu}</div>
+        <div class="hint-text">Kattints a kártyára a megfordításhoz</div>
+      `;
+    }
+
+    function buildEnFace(item) {
+      return `
+        <span class="badge">Angol</span>
+        <span class="col-badge">${item.col}. oszlop</span>
+        <div class="forms-grid">
+          <div class="form-box"><div class="form-label">Base Form</div><div class="form-word">${item.v1}</div></div>
+          <div class="form-box"><div class="form-label">Past Simple</div><div class="form-word">${item.v2}</div></div>
+          <div class="form-box"><div class="form-label">Past Participle</div><div class="form-word">${item.v3}</div></div>
+        </div>
+        <button type="button" class="audio-btn" data-speak="card">🔊 Kiejtés (EN)</button>
+        <div class="hint-text">Kattints a kártyára a megfordításhoz</div>
+      `;
+    }
+
+    function renderCard() {
+      const item = deck[cardIdx];
+      isFlipped = false;
+      card3d.classList.remove('flipped');
+      cardFront.innerHTML = huToEn ? buildHuFace(item) : buildEnFace(item);
+      cardBack.innerHTML = huToEn ? buildEnFace(item) : buildHuFace(item);
+
+      document.querySelectorAll('[data-speak="card"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakVerb(item);
+        });
+      });
+
+      counterText.textContent = `${cardIdx + 1} / ${deck.length}`;
+      knownStats.textContent = `Tudtam: ${knownCount} • Még gyakorlom: ${practiceCount}`;
+      progressFill.style.width = `${((cardIdx + 1) / deck.length) * 100}%`;
+    }
+
+    function renderTable() {
+      tableBody.innerHTML = '';
+      deck.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${item.hu}</strong></td><td>${item.v1}</td><td>${item.v2}</td><td>${item.v3}</td><td></td>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-audio';
+        btn.textContent = '🔊';
+        btn.addEventListener('click', () => speakVerb(item));
+        tr.lastChild.appendChild(btn);
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function nextCard() { cardIdx = (cardIdx + 1) % deck.length; renderCard(); }
+    function prevCard() { cardIdx = (cardIdx - 1 + deck.length) % deck.length; renderCard(); }
+
+    cardScene.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      card3d.classList.toggle('flipped', isFlipped);
+    });
+    document.getElementById('nextBtn').addEventListener('click', nextCard);
+    document.getElementById('prevBtn').addEventListener('click', prevCard);
+    document.getElementById('knownBtn').addEventListener('click', () => { knownCount++; nextCard(); });
+    document.getElementById('unknownBtn').addEventListener('click', () => { practiceCount++; nextCard(); });
+
+    document.getElementById('dirBtn').addEventListener('click', function () {
+      huToEn = !huToEn;
+      this.textContent = huToEn ? 'HU → EN' : 'EN → HU';
+      renderCard();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      deck = shuffle(deck);
+      cardIdx = 0;
+      renderCard();
+      renderTable();
+    });
+
+    document.getElementById('viewBtn').addEventListener('click', function () {
+      isTableView = !isTableView;
+      document.getElementById('flashcardView').classList.toggle('hidden', isTableView);
+      document.getElementById('tableView').classList.toggle('visible', isTableView);
+      this.textContent = isTableView ? 'Kártya nézet' : 'Lista nézet';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (activeMode !== 'cards' || isTableView) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        isFlipped = !isFlipped;
+        card3d.classList.toggle('flipped', isFlipped);
+      } else if (e.code === 'ArrowRight') nextCard();
+      else if (e.code === 'ArrowLeft') prevCard();
+    });
+
+    /* --- 2. SPELLING --- */
+    let spellVerb = null;
+    let spellOk = 0;
+    let spellRound = 0;
+    const inV1 = document.getElementById('inV1');
+    const inV2 = document.getElementById('inV2');
+    const inV3 = document.getElementById('inV3');
+    const spellFeedback = document.getElementById('spellFeedback');
+    const spellAudioBtn = document.getElementById('spellAudioBtn');
+
+    function loadNextSpell() {
+      spellVerb = pool[Math.floor(Math.random() * pool.length)];
+      spellRound++;
+      document.getElementById('spellColBadge').textContent = spellVerb.col + '. oszlop';
+      document.getElementById('spellHu').textContent = spellVerb.hu;
+      document.getElementById('spellStats').textContent = `Helyes: ${spellOk} • Kör: ${spellRound}`;
+      [inV1, inV2, inV3].forEach(inp => { inp.value = ''; inp.className = ''; });
+      spellFeedback.className = 'feedback-box';
+      spellFeedback.textContent = '';
+      spellAudioBtn.classList.add('hidden');
+      if (activeMode === 'spelling') inV1.focus();
+    }
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      if (!inV1.value) inV1.value = spellVerb.v1[0];
+      if (!inV2.value) inV2.value = spellVerb.v2[0];
+      if (!inV3.value) inV3.value = spellVerb.v3[0];
+    });
+
+    document.getElementById('checkSpellBtn').addEventListener('click', () => {
+      const ok1 = matchesForm(inV1.value, spellVerb.v1);
+      const ok2 = matchesForm(inV2.value, spellVerb.v2);
+      const ok3 = matchesForm(inV3.value, spellVerb.v3);
+      inV1.className = ok1 ? 'is-ok' : 'is-err';
+      inV2.className = ok2 ? 'is-ok' : 'is-err';
+      inV3.className = ok3 ? 'is-ok' : 'is-err';
+      spellAudioBtn.classList.remove('hidden');
+
+      if (ok1 && ok2 && ok3) {
+        spellOk++;
+        spellFeedback.className = 'feedback-box ok';
+        spellFeedback.textContent = `Helyes! (${spellVerb.v1} – ${spellVerb.v2} – ${spellVerb.v3})`;
+      } else {
+        spellFeedback.className = 'feedback-box err';
+        spellFeedback.textContent = `Helyes alakok: ${spellVerb.v1} – ${spellVerb.v2} – ${spellVerb.v3}`;
+      }
+      document.getElementById('spellStats').textContent = `Helyes: ${spellOk} • Kör: ${spellRound}`;
+    });
+
+    spellAudioBtn.addEventListener('click', () => { if (spellVerb) speakVerb(spellVerb); });
+    document.getElementById('nextSpellBtn').addEventListener('click', loadNextSpell);
+
+    /* --- 3. MATCHING --- */
+    let selectedLeft = null;
+    let matchCount = 0;
+    let matchErrors = 0;
+    const matchLeft = document.getElementById('matchLeft');
+    const matchRight = document.getElementById('matchRight');
+    const matchFeedback = document.getElementById('matchFeedback');
+
+    function startMatchRound() {
+      const items = shuffle(pool).slice(0, Math.min(8, pool.length));
+      const rightItems = shuffle(items);
+      selectedLeft = null;
+      matchCount = 0;
+      matchErrors = 0;
+      matchFeedback.className = 'feedback-box';
+      document.getElementById('matchStats').textContent = `Párok: 0 / ${items.length} • Hibák: 0`;
+      matchLeft.innerHTML = '';
+      matchRight.innerHTML = '';
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'match-tile';
+        btn.textContent = item.hu;
+        btn.addEventListener('click', () => {
+          if (btn.classList.contains('matched')) return;
+          matchLeft.querySelectorAll('.match-tile').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedLeft = { btn, item };
+        });
+        matchLeft.appendChild(btn);
+      });
+
+      rightItems.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'match-tile';
+        btn.textContent = `${item.v1} – ${item.v2} – ${item.v3}`;
+        btn.addEventListener('click', () => {
+          if (btn.classList.contains('matched') || !selectedLeft) return;
+          if (selectedLeft.item.v1 === item.v1) {
+            selectedLeft.btn.classList.remove('selected');
+            selectedLeft.btn.classList.add('matched');
+            btn.classList.add('matched');
+            speakVerb(item);
+            selectedLeft = null;
+            matchCount++;
+            document.getElementById('matchStats').textContent = `Párok: ${matchCount} / ${items.length} • Hibák: ${matchErrors}`;
+            if (matchCount === items.length) {
+              matchFeedback.className = 'feedback-box ok';
+              matchFeedback.textContent = `Szép munka! Minden pár kész (${matchErrors} hiba).`;
+            }
+          } else {
+            matchErrors++;
+            btn.classList.add('wrong');
+            setTimeout(() => btn.classList.remove('wrong'), 450);
+            document.getElementById('matchStats').textContent = `Párok: ${matchCount} / ${items.length} • Hibák: ${matchErrors}`;
+          }
+        });
+        matchRight.appendChild(btn);
+      });
+    }
+
+    document.getElementById('newMatchBtn').addEventListener('click', startMatchRound);
+
+    /* --- 4. SPOT THE TRAP --- */
+    let trapDeck = [];
+    let trapIdx = 0;
+    let trapScore = 0;
+    let trapAnswered = false;
+    const trapQuestion = document.getElementById('trapQuestion');
+    const trapOptions = document.getElementById('trapOptions');
+    const trapFeedback = document.getElementById('trapFeedback');
+    const trapAudioBtn = document.getElementById('trapAudioBtn');
+    const nextTrapBtn = document.getElementById('nextTrapBtn');
+    const restartTrapBtn = document.getElementById('restartTrapBtn');
+
+    function buildTraps(item) {
+      const targetForm = Math.random() < 0.5 ? 'v2' : 'v3';
+      const correct = item[targetForm];
+      const base = item.v1;
+      const regularTrap = base.endsWith('e') ? base + 'd' : base + 'ed';
+      const otherForm = targetForm === 'v2' ? item.v3 : item.v2;
+      const candidates = [regularTrap, base + 'en', otherForm, base + 's', base + 'ing'];
+      const distractors = [];
+      for (const c of candidates) {
+        if (c !== correct && !distractors.includes(c)) distractors.push(c);
+        if (distractors.length === 3) break;
+      }
+      return {
+        targetLabel: targetForm === 'v2' ? 'Past Simple (V2)' : 'Past Participle (V3)',
+        correct,
+        options: shuffle([correct, ...distractors])
+      };
+    }
+
+    function startTrapRound() {
+      trapDeck = shuffle(pool).slice(0, Math.min(10, pool.length));
+      trapIdx = 0;
+      trapScore = 0;
+      restartTrapBtn.classList.add('hidden');
+      nextTrapBtn.classList.remove('hidden');
+      renderTrap();
+    }
+
+    function renderTrap() {
+      const item = trapDeck[trapIdx];
+      const q = buildTraps(item);
+      trapAnswered = false;
+      trapFeedback.className = 'feedback-box';
+      trapAudioBtn.classList.add('hidden');
+      document.getElementById('trapStats').textContent = `Kérdés: ${trapIdx + 1} / ${trapDeck.length} • Pont: ${trapScore}`;
+      trapQuestion.innerHTML = `Melyik a helyes <span>${q.targetLabel}</span> alak?<br>(${item.v1} – „${item.hu}”)`;
+      trapOptions.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'trap-opt';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (trapAnswered) return;
+          trapAnswered = true;
+          trapAudioBtn.classList.remove('hidden');
+          trapOptions.querySelectorAll('.trap-opt').forEach(b => {
+            if (b.textContent === q.correct) b.classList.add('correct');
+          });
+          if (opt === q.correct) {
+            trapScore++;
+            trapFeedback.className = 'feedback-box ok';
+            trapFeedback.textContent = `Eltaláltad! (${item.v1} – ${item.v2} – ${item.v3})`;
+          } else {
+            btn.classList.add('wrong');
+            trapFeedback.className = 'feedback-box err';
+            trapFeedback.textContent = `Csapda! Ez rendhagyó ige: ${item.v1} – ${item.v2} – ${item.v3}`;
+          }
+          document.getElementById('trapStats').textContent = `Kérdés: ${trapIdx + 1} / ${trapDeck.length} • Pont: ${trapScore}`;
+        });
+        trapOptions.appendChild(btn);
+      });
+    }
+
+    trapAudioBtn.addEventListener('click', () => { if (trapDeck[trapIdx]) speakVerb(trapDeck[trapIdx]); });
+    nextTrapBtn.addEventListener('click', () => {
+      if (trapIdx < trapDeck.length - 1) {
+        trapIdx++;
+        renderTrap();
+      } else {
+        trapFeedback.className = 'feedback-box ok';
+        trapFeedback.textContent = `Vége a körnek! Eredmény: ${trapScore} / ${trapDeck.length}`;
+        nextTrapBtn.classList.add('hidden');
+        restartTrapBtn.classList.remove('hidden');
+      }
+    });
+    restartTrapBtn.addEventListener('click', startTrapRound);
+
+    /* --- FILTERS & MODES --- */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        pool = f === 'all' ? verbs.slice() : verbs.filter(v => String(v.col) === f);
+        deck = pool.slice();
+        cardIdx = 0; knownCount = 0; practiceCount = 0;
+        spellOk = 0; spellRound = 0;
+        renderCard();
+        renderTable();
+        loadNextSpell();
+        startMatchRound();
+        startTrapRound();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeMode = btn.dataset.mode;
+        document.getElementById('cardsSection').classList.toggle('hidden', activeMode !== 'cards');
+        document.getElementById('spellingSection').classList.toggle('hidden', activeMode !== 'spelling');
+        document.getElementById('matchSection').classList.toggle('hidden', activeMode !== 'match');
+        document.getElementById('trapSection').classList.toggle('hidden', activeMode !== 'trap');
+      });
+    });
+
+    renderCard();
+    renderTable();
+    loadNextSpell();
+    startMatchRound();
+    startTrapRound();
+  </script>
+</body>
+</html>
